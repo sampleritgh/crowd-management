@@ -21,6 +21,7 @@ body {
     linear-gradient(180deg, #0d2f30 0%, #0e5b5b 45%, #1d2a2b 100%);
   background-size: 260px 520px, 100% 100%;
 }
+
 /* Edge/IE add their own "show password" eye; hide it so only our toggle button shows */
 input::-ms-reveal,
 input::-ms-clear {

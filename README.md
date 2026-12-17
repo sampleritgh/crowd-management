@@ -124,3 +124,8 @@ Built with AI-assisted development (Claude) for scaffolding and code suggestions
 I reviewed, tested and understand all of the code.
 
 Login background: the office image from the Figma file (`public/login-bg.png`); fallback is a free office photo from [Pexels](https://www.pexels.com/photo/spacious-modern-office-interior-with-open-cubicles-36631699/) (Pexels licence).
+
+### Loading speed
+- All Overview API calls run in parallel; the API host is preconnected in `index.html` (saves DNS/TLS time on the first call).
+- The sites list and the last Overview data per site+date are cached for the browser tab, so revisiting a page or site shows numbers instantly while fresh data loads in the background.
+- A skeleton (grey placeholder in the page's shape) is shown on the first load instead of a blank spinner.

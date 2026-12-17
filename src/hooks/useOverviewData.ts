@@ -26,6 +26,10 @@ const MIN_RELOAD_GAP_MS = 30_000;
 const FALLBACK_REFRESH_MS = 60_000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Last loaded data per site+date (this tab only). Coming back to a page or site shows it at once,
+// then it is replaced by fresh numbers from the API.
+const cache = new Map<string, OverviewData>();
+
 // Loads everything the Overview page needs for one site + one local date
 export function useOverviewData(
   site: Site | null,
@@ -71,9 +75,7 @@ export function useOverviewData(
           const now = Date.now();
           const started = <T extends { utc: number }>(buckets: T[], until: number) =>
             buckets.filter((b) => b.utc <= until);
-          setResult({
-            key,
-            data: {
+          const fresh: OverviewData = {
               footfall: ff,
               footfallYesterday: ffY,
               dwell: dw,
@@ -81,8 +83,9 @@ export function useOverviewData(
               occupancy: started(occ.buckets, now),
               occupancyYesterday: started(occY.buckets, isToday ? now - DAY_MS : Infinity),
               demographics: started(demo.buckets, now),
-            },
-          });
+          };
+          cache.set(key, fresh);
+          setResult({ key, data: fresh });
         })
         .catch((err) => {
           if (!cancelled) setResult({ key, error: getErrorMessage(err) });
@@ -114,9 +117,10 @@ export function useOverviewData(
   }, [isToday, live.connected]);
 
   const isCurrent = result.key === key;
+  const cached = cache.get(key);
   return {
-    data: isCurrent ? result.data : undefined,
+    data: isCurrent && result.data ? result.data : cached,
     error: isCurrent ? result.error : undefined,
-    loading: !!site && !isCurrent,
+    loading: !!site && !isCurrent && !cached,
   };
 }

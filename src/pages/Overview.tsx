@@ -7,7 +7,8 @@ import { Card, Stat } from '../components/StatCard';
 import OccupancyChart from '../components/OccupancyChart';
 import DemographicsCharts from '../components/DemographicsCharts';
 import DatePicker from '../components/DatePicker';
-import { EmptyState, ErrorMessage, Loading } from '../components/StatusMessage';
+import { EmptyState, ErrorMessage } from '../components/StatusMessage';
+import OverviewSkeleton from '../components/OverviewSkeleton';
 import { formatDwell, percentChange, todayInTz } from '../utils/time';
 import type { OccupancyBucket } from '../types';
 
@@ -18,7 +19,7 @@ const average = (buckets: OccupancyBucket[]) =>
   buckets.length ? buckets.reduce((sum, b) => sum + b.avg, 0) / buckets.length : 0;
 
 export default function Overview() {
-  const { selectedSite, error: sitesError } = useSite();
+  const { selectedSite, error: sitesError, loading: sitesLoading } = useSite();
   const { liveOccupancy, connected } = useLive();
   const [pickedDate, setPickedDate] = useState<string | null>(null);
 
@@ -32,7 +33,8 @@ export default function Overview() {
   const { data, error, loading } = useOverviewData(selectedSite, date, isToday, { connected, tick: liveTick });
 
   if (sitesError) return <ErrorMessage text={sitesError} />;
-  if (!selectedSite) return <Loading text="Loading sites…" />;
+  if (!selectedSite && !sitesLoading) return <EmptyState text="No sites are available for this account." />;
+  if (!selectedSite) return <OverviewSkeleton />;
 
   // ---- Occupancy card: live value today, daily average for past dates ----
   let occupancyTitle = 'Avg Occupancy';
@@ -75,7 +77,7 @@ export default function Overview() {
       )}
 
       {error && <ErrorMessage text={error} />}
-      {loading && <Loading text="Loading analytics…" />}
+      {loading && <OverviewSkeleton />}
 
       {data && (
         <>
