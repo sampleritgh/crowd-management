@@ -82,3 +82,16 @@ export interface EntryExitResponse {
   pageSize: number;
   records: EntryRecord[];
 }
+
+// One alert pushed by the server over Socket.IO (shape normalised on our side)
+export interface LiveAlert {
+  id: string;
+  title: string; // e.g. "Ahmad Entered"
+  zoneName: string | null;
+  severity: string; // "high" | "medium" | "low" | ...
+  siteId: string | null;
+  time: number;
+}
+
+// Entry/exit record; gender is read if the backend includes it (not in the current Swagger schema)
+export type EntryRecordWithGender = EntryRecord & { gender?: string | null; sex?: string | null };
