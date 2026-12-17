@@ -1,3 +1,5 @@
+Live demo Link: https://crowd-management-lime.vercel.app/
+
 # Crowd Management Dashboard — Kloudspot Frontend Assignment
 
 A React + TypeScript dashboard for monitoring crowds at a site: live occupancy, footfall, dwell time,
